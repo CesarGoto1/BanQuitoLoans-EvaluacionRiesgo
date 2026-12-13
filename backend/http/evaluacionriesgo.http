@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:8102
+@analista = 1799999901
+@uuid = 00000000-0000-0000-0000-000000000000
+
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+###
+
+GET {{baseUrl}}/v3/api-docs
+Accept: application/json
+
+###
+
+POST {{baseUrl}}/api/v1/evaluaciones-riesgo
+Content-Type: application/json
+X-Identificacion: {{analista}}
+X-Rol: ANALISTA
+
+{
+  "idSolicitud": 10,
+  "idCliente": 1,
+  "cedulaCliente": "1721001400",
+  "monto": 5000.00,
+  "plazoMeses": 24,
+  "cuotaProyectada": 300.00,
+  "teaAplicada": 0.1560,
+  "ingresosMensuales": 1000.00,
+  "gastosMensuales": 250.00,
+  "fechaCorte": "2026-12-12"
+}
+
+###
+
+GET {{baseUrl}}/api/v1/evaluaciones-riesgo/{{uuid}}?idSolicitud=10
+X-Identificacion: {{analista}}
+X-Rol: ANALISTA

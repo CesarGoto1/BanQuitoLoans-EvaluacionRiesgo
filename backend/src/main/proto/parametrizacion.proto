@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package banquito.parametrizacion;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.parametrizacion.grpc";
+
+service ParametrizacionGrpc {
+  rpc ObtenerValorParametro (PeticionObtenerValorParametro) returns (RespuestaObtenerValorParametro);
+  rpc ListarValoresParametro (PeticionListarValoresParametro) returns (RespuestaListarValoresParametro);
+  rpc ListarTramosCartera (PeticionListarTramosCartera) returns (RespuestaListarTramosCartera);
+  rpc ClasificarDiasMora (PeticionClasificarDiasMora) returns (RespuestaClasificarDiasMora);
+}
+
+message PeticionObtenerValorParametro {
+  string codigo = 1;
+  string fecha = 2;
+}
+
+message RespuestaObtenerValorParametro {
+  ValorParametro valor_parametro = 1;
+}
+
+message PeticionListarValoresParametro {
+  repeated string codigos = 1;
+  string fecha = 2;
+}
+
+message RespuestaListarValoresParametro {
+  repeated ValorParametro valores_parametro = 1;
+}
+
+message ValorParametro {
+  string codigo = 1;
+  string nombre = 2;
+  string tipo = 3;
+  string unidad = 4;
+  string valor_numerico = 5;
+  string valor_fecha = 6;
+  string fecha_vigencia_desde = 7;
+  string fecha_vigencia_hasta = 8;
+}
+
+message PeticionListarTramosCartera {
+  string fecha = 1;
+}
+
+message RespuestaListarTramosCartera {
+  repeated TramoCartera tramos_cartera = 1;
+}
+
+message PeticionClasificarDiasMora {
+  int32 dias_mora = 1;
+  string fecha = 2;
+}
+
+message RespuestaClasificarDiasMora {
+  TramoCartera tramo_cartera = 1;
+}
+
+message TramoCartera {
+  string codigo = 1;
+  int32 dias_desde = 2;
+  optional int32 dias_hasta = 3;
+  string porcentaje_provision = 4;
+  string tratamiento_mora = 5;
+  string vigente_desde = 6;
+  string vigente_hasta = 7;
+  string uuid_version_tramo = 8;
+}

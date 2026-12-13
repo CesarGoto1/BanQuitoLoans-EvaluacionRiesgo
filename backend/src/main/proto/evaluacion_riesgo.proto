@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package banquito.evaluacionriesgo;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.evaluacionriesgo.grpc";
+
+service EvaluacionRiesgo {
+  rpc Evaluar (PeticionEvaluacion) returns (RespuestaDictamen);
+  rpc ConsultarDictamen (PeticionDictamen) returns (RespuestaDictamen);
+}
+
+message PeticionEvaluacion {
+  int32 id_solicitud = 1;
+  string cedula_cliente = 2;
+  string monto = 3;
+  int32 plazo_meses = 4;
+  string cuota_proyectada = 5;
+  string tea_aplicada = 6;
+  string ingresos_mensuales = 7;
+  string gastos_mensuales = 8;
+  int32 id_cliente = 9;
+  string fecha_corte = 10;
+}
+
+message PeticionDictamen {
+  string uuid_dictamen = 1;
+  int32 id_solicitud = 2;
+}
+
+message RespuestaDictamen {
+  string uuid_dictamen = 1;
+  int32 id_solicitud = 2;
+  string dictamen = 3;
+  string motivo = 4;
+  string fecha_evaluacion = 5;
+  string vigente_hasta = 6;
+  bool cumple_capacidad = 7;
+  bool cumple_saldo = 8;
+  bool cumple_buro = 9;
+  string limite_remanente = 10;
+  string limite_saldo_promedio = 11;
+}

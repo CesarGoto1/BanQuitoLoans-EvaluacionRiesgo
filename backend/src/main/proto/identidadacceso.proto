@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package banquito.identidadacceso;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.identidadacceso.grpc";
+
+service IdentidadAccesoGrpc {
+  rpc ValidarUsuario (PeticionValidarUsuario) returns (RespuestaValidarUsuario);
+}
+
+message PeticionValidarUsuario {
+  string cedula = 1;
+}
+
+message RespuestaValidarUsuario {
+  string cedula = 1;
+  string rol = 2;
+  string nombre_rol = 3;
+  bool activo = 4;
+  string nombre = 5;
+}

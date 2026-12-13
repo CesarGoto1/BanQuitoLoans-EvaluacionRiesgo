@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package banquito.burocredito;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.burocredito.grpc";
+
+service BuroCredito {
+  rpc ConsultarPerfil (PeticionPerfil) returns (RespuestaPerfil);
+}
+
+message PeticionPerfil {
+  string identificacion = 1;
+  string consumidor = 2;
+  string motivo = 3;
+}
+
+message RespuestaPerfil {
+  int32 id_consulta = 1;
+  optional int32 score = 2;
+  optional bool tiene_castigadas = 3;
+  string consultado_en = 4;
+}
