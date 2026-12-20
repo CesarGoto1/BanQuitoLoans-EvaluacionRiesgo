@@ -30,7 +30,7 @@ class EvaluacionServiceImpl implements EvaluacionService {
     public DictamenRiesgo evaluar(SolicitudEvaluacion solicitud) {
         var reglas = parametros.vigentes(solicitud.fechaCorte());
         var historial = buro.consultar(solicitud.cedulaCliente(), solicitud.idSolicitud());
-        var saldo = cuentas.consultar(solicitud.idCliente(), solicitud.fechaCorte());
+        var saldo = cuentas.consultar(solicitud.cedulaCliente(), solicitud.fechaCorte());
         var evaluacion = new EvaluacionRiesgo(solicitud, reglas, historial, saldo);
         return registro.guardar(evaluacion, historial, saldo);
     }

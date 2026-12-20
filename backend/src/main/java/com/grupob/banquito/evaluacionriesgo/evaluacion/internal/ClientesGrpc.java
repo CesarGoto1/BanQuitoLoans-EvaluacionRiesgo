@@ -9,6 +9,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 class ClientesGrpc {
 
+    @Value("${integraciones.grpc-tls:false}")
+    private boolean tls;
+
     @Bean(destroyMethod = "shutdownNow")
     ManagedChannel canalBuro(@Value("${integraciones.buro}") String destino) {
         return canal(destino);
@@ -21,7 +24,7 @@ class ClientesGrpc {
 
     private ManagedChannel canal(String destino) {
         var canal = ManagedChannelBuilder.forTarget(destino);
-        if (destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:")) {
+        if (!tls) {
             canal.usePlaintext();
         }
         return canal.build();

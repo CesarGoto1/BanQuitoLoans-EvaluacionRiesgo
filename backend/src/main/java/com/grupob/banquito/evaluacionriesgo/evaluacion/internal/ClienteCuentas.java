@@ -22,14 +22,16 @@ class ClienteCuentas {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Duration.ofMillis(esperaMs));
         fabrica.setReadTimeout(Duration.ofMillis(esperaMs));
-        cliente = constructor.baseUrl(url).requestFactory(fabrica).build();
+        cliente = constructor.baseUrl(url).requestFactory(fabrica)
+                .defaultHeader("X-Identificacion", "evaluacionriesgo")
+                .defaultHeader("X-Rol", "ANALISTA")
+                .build();
     }
 
-    ConsultaSaldoPromedio consultar(int idCliente, LocalDate fecha) {
+    ConsultaSaldoPromedio consultar(String cedulaCliente, LocalDate fecha) {
         try {
             var saldo = cliente.get()
-                    .uri("/api/v1/cuentas/clientes/{id}/saldo-promedio?dias={dias}&fechaCorte={fecha}",
-                            idCliente, ConsultaSaldoPromedio.DIAS, fecha)
+                    .uri("/api/analista/clientes/{cedula}/saldo-promedio?fechaCorte={fecha}", cedulaCliente, fecha)
                     .retrieve()
                     .body(Saldo.class);
             if (saldo == null || saldo.ventanaDias() != ConsultaSaldoPromedio.DIAS || !fecha.equals(saldo.fechaCorte())) {

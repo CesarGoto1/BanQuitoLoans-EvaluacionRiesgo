@@ -14,13 +14,19 @@ class ClienteBuro {
 
     private final BuroCreditoGrpc.BuroCreditoBlockingStub cliente;
     private final int esperaMs;
+    private final boolean simulado;
 
-    ClienteBuro(@Qualifier("canalBuro") ManagedChannel canal, @Value("${integraciones.espera-ms}") int esperaMs) {
+    ClienteBuro(@Qualifier("canalBuro") ManagedChannel canal, @Value("${integraciones.espera-ms}") int esperaMs,
+                @Value("${integraciones.buro-simulado:false}") boolean simulado) {
         this.cliente = BuroCreditoGrpc.newBlockingStub(canal);
         this.esperaMs = esperaMs;
+        this.simulado = simulado;
     }
 
     ConsultaBuro consultar(String cedula, int idSolicitud) {
+        if (simulado) {
+            return ConsultaBuro.exitosa(idSolicitud, 750, false);
+        }
         var peticion = PeticionPerfil.newBuilder()
                 .setIdentificacion(cedula)
                 .setConsumidor("evaluacionriesgo")
