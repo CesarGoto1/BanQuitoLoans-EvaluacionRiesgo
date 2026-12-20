@@ -27,11 +27,18 @@ class ConsultaBuro {
     }
 
     static ConsultaBuro exitosa(int idConsulta, int score, boolean castigadas) {
-        if (idConsulta <= 0 || score < 0 || score > 999) {
+        if (idConsulta <= 0) {
+            return fallida("RESPUESTA_INVALIDA");
+        }
+        return exitosa(Integer.toString(idConsulta), score, castigadas);
+    }
+
+    static ConsultaBuro exitosa(String idConsulta, int score, boolean castigadas) {
+        if (idConsulta == null || idConsulta.isBlank() || idConsulta.length() > 100 || score < 0 || score > 999) {
             return fallida("RESPUESTA_INVALIDA");
         }
         ConsultaBuro consulta = new ConsultaBuro();
-        consulta.idConsultaProveedor = Integer.toString(idConsulta);
+        consulta.idConsultaProveedor = idConsulta;
         consulta.score = score;
         consulta.tieneCastigadas = castigadas;
         consulta.estado = "EXITOSA";
