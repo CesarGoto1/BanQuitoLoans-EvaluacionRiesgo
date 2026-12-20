@@ -1,4 +1,5 @@
 @baseUrl = http://localhost:8102
+@pasivosUrl = http://localhost:8110
 @analista = 1799999901
 @uuid = 00000000-0000-0000-0000-000000000000
 
@@ -36,3 +37,10 @@ X-Rol: ANALISTA
 GET {{baseUrl}}/api/v1/evaluaciones-riesgo/{{uuid}}?idSolicitud=10
 X-Identificacion: {{analista}}
 X-Rol: ANALISTA
+
+###
+
+GET {{pasivosUrl}}/api/analista/clientes/1700000001/saldo-promedio?fechaCorte=2026-12-12
+X-Identificacion: evaluacionriesgo
+X-Rol: ANALISTA
+Accept: application/json

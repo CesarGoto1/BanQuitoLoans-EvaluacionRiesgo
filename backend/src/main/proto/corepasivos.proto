@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package banquito.corepasivos;
+
+option java_multiple_files = true;
+option java_package = "com.grupob.banquito.corepasivos.grpc";
+
+service CorePasivosGrpc {
+  rpc ConsultarSaldoPromedio90Dias (PeticionConsultarSaldoPromedio) returns (RespuestaConsultarSaldoPromedio);
+  rpc SolicitarDebitoAutomatico (PeticionSolicitarDebito) returns (RespuestaSolicitarDebito);
+  rpc ConsultarTransaccionDebito (PeticionConsultarTransaccionDebito) returns (RespuestaSolicitarDebito);
+  rpc AcreditarDesembolso (PeticionAcreditarDesembolso) returns (RespuestaAcreditarDesembolso);
+  rpc ConsultarInstruccionAcreditacion (PeticionConsultarAcreditacion) returns (RespuestaAcreditarDesembolso);
+  rpc ConsultarCuentasCliente (PeticionConsultarCuentasCliente) returns (RespuestaConsultarCuentasCliente);
+}
+
+message PeticionConsultarSaldoPromedio {
+  string cedula_cliente = 1;
+  string fecha_corte = 2;
+}
+
+message RespuestaConsultarSaldoPromedio {
+  string cedula_cliente = 1;
+  int32 ventana_dias = 2;
+  string fecha_corte = 3;
+  string promedio_mensual = 4;
+  int32 cuentas_evaluadas = 5;
+}
+
+message PeticionSolicitarDebito {
+  string idempotencia_key = 1;
+  string numero_operacion = 2;
+  string cedula_cliente = 3;
+  string numero_cuenta_principal = 4;
+  string monto_solicitado = 5;
+  bool permitir_debito_parcial = 6;
+  bool permitir_barrido_multicuenta = 7;
+  string fecha_negocio = 8;
+  string usuario = 9;
+}
+
+message PeticionConsultarTransaccionDebito {
+  string idempotencia_key = 1;
+  string uuid_transaccion = 2;
+}
+
+message DetalleDebito {
+  string numero_cuenta = 1;
+  string monto_cobrado = 2;
+  string tipo = 3;
+  string uuid_movimiento = 4;
+}
+
+message RespuestaSolicitarDebito {
+  string uuid_transaccion = 1;
+  string estado = 2;
+  string monto_solicitado = 3;
+  string monto_cobrado_total = 4;
+  string monto_pendiente = 5;
+  repeated DetalleDebito desglose_cobros = 6;
+  int32 proximo_reintento_en_minutos = 7;
+  string fecha_hora_procesamiento = 8;
+}
+
+message PeticionAcreditarDesembolso {
+  string idempotencia_key = 1;
+  string uuid_instruccion = 2;
+  string numero_operacion = 3;
+  string cedula_cliente = 4;
+  string numero_cuenta_destino = 5;
+  string monto = 6;
+  string concepto = 7;
+  string fecha_negocio = 8;
+  string referencia = 9;
+  string usuario = 10;
+}
+
+message PeticionConsultarAcreditacion {
+  string idempotencia_key = 1;
+  string uuid_instruccion = 2;
+}
+
+message RespuestaAcreditarDesembolso {
+  string uuid_instruccion = 1;
+  string uuid_transaccion = 2;
+  string numero_operacion = 3;
+  string numero_cuenta_destino = 4;
+  string monto = 5;
+  string estado = 6;
+  string saldo_posterior = 7;
+  string registrado_en = 8;
+  string ultimo_error = 9;
+}
+
+message PeticionConsultarCuentasCliente {
+  string cedula_cliente = 1;
+  bool solo_activas = 2;
+}
+
+message CuentaResumen {
+  int32 id_cuenta = 1;
+  string numero_cuenta = 2;
+  string tipo_cuenta = 3;
+  string saldo_cuenta = 4;
+  string fecha_apertura = 5;
+  string estado_cuenta = 6;
+}
+
+message RespuestaConsultarCuentasCliente {
+  string cedula_cliente = 1;
+  repeated CuentaResumen cuentas = 2;
+}

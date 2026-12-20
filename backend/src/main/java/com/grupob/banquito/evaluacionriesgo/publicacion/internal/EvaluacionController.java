@@ -68,7 +68,10 @@ class EvaluacionController {
                         }
                         """)))
     @Operation(summary = "Emite un nuevo dictamen con la cuota total y la fecha de corte de la solicitud",
-            description = "Requiere autorización del titular. Consulta ambos burós. Cada emisión genera otro UUID.")
+            description = "Requiere autorización del titular. Consulta ambos burós y el saldo promedio de 90 días "
+                    + "en CorePasivos. La cuota puede igualar el límite definido por PAR-18. Sin cuentas evaluadas "
+                    + "o sin saldo verificable, el dictamen es INDETERMINADO salvo que otra regla determine "
+                    + "el rechazo. Cada emisión genera otro UUID.")
     @ApiResponse(responseCode = "201", description = "Dictamen APTO, NO_APTO o INDETERMINADO",
             useReturnTypeSchema = true)
     ResponseEntity<DictamenRiesgo> evaluar(

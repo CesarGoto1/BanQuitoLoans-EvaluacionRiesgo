@@ -33,8 +33,10 @@ services:
       IDENTIDAD_GRPC: ${IDENTIDAD_GRPC:-host.docker.internal:9109}
       BURO_GRPC: ${BURO_GRPC:-host.docker.internal:9101}
       PARAMETROS_GRPC: ${PARAMETROS_GRPC:-host.docker.internal:9108}
-      CUENTAS_URL: ${CUENTAS_URL:-http://host.docker.internal:8104}
-      ANDES_SCORE_URL: ${ANDES_SCORE_URL:-http://host.docker.internal:8110}
+      PASIVOS_PROTOCOLO: ${PASIVOS_PROTOCOLO:-REST}
+      PASIVOS_GRPC: ${PASIVOS_GRPC:-host.docker.internal:9110}
+      CUENTAS_URL: ${CUENTAS_URL:-http://host.docker.internal:8110}
+      ANDES_SCORE_URL: ${ANDES_SCORE_URL:-http://host.docker.internal:8090}
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8102/actuator/health"]
       interval: 5s

@@ -28,6 +28,11 @@ class ClientesGrpc {
         return canal(destino);
     }
 
+    @Bean(destroyMethod = "shutdownNow")
+    ManagedChannel canalPasivos(@Value("${integraciones.pasivos-grpc}") String destino) {
+        return canal(destino);
+    }
+
     private ManagedChannel canal(String destino) {
         var canal = ManagedChannelBuilder.forTarget(destino);
         boolean local = grpcLocal || destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:");

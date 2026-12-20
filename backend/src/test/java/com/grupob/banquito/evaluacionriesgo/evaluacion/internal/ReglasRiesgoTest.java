@@ -55,6 +55,14 @@ class ReglasRiesgoTest {
     }
 
     @Test
+    void distingueSaldoCeroDeFaltaDeEvidencia() {
+        var cero = ConsultaSaldoPromedio.exitosa(fecha, BigDecimal.ZERO);
+        var sinDatos = ConsultaSaldoPromedio.fallida(fecha, false);
+        assertEquals("NO_APTO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, historial, cero).dictamen());
+        assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, historial, sinDatos).dictamen());
+    }
+
+    @Test
     void unScoreFueraDeRangoNoEsEvidenciaValida() {
         assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
                 new HistorialCrediticio(ConsultaBuro.local(1, 1000, false), externo), saldo).dictamen());
