@@ -7,5 +7,6 @@ import java.util.UUID;
 public record DictamenRiesgo(UUID uuidDictamen, int idSolicitud, String dictamen, String motivo,
                              OffsetDateTime fechaEvaluacion, OffsetDateTime vigenteHasta,
                              boolean cumpleCapacidad, boolean cumpleSaldo, boolean cumpleBuro,
-                             BigDecimal limiteRemanente, BigDecimal limiteSaldoPromedio) {
+                             BigDecimal limiteRemanente, BigDecimal limiteSaldoPromedio,
+                             Integer scoreBuro) {
 }

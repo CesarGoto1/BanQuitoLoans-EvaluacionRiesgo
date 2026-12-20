@@ -85,6 +85,9 @@ class EvaluacionRiesgoGrpcController extends EvaluacionRiesgoGrpc.EvaluacionRies
                 .setCumpleBuro(resultado.cumpleBuro())
                 .setLimiteRemanente(resultado.limiteRemanente().toPlainString())
                 .setLimiteSaldoPromedio(resultado.limiteSaldoPromedio().toPlainString());
+        if (resultado.scoreBuro() != null) {
+            respuesta.setScoreBuro(resultado.scoreBuro());
+        }
         if (resultado.vigenteHasta() != null) {
             respuesta.setVigenteHasta(resultado.vigenteHasta().toInstant().toString());
         }

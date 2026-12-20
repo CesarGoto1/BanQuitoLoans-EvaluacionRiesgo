@@ -40,4 +40,5 @@ message RespuestaDictamen {
   bool cumple_buro = 9;
   string limite_remanente = 10;
   string limite_saldo_promedio = 11;
+  optional int32 score_buro = 12;
 }

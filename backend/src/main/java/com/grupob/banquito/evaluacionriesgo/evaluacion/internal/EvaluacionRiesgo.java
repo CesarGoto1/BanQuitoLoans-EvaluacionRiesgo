@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -40,6 +41,8 @@ class EvaluacionRiesgo {
     private UUID uuidDictamenRiesgo;
     private OffsetDateTime vigenteHasta;
     private String usuarioCreacion;
+    @Transient
+    private Integer scoreBuro;
 
     protected EvaluacionRiesgo() {
     }
@@ -61,6 +64,7 @@ class EvaluacionRiesgo {
         cumpleCapacidad = resultado.capacidad();
         cumpleSaldo = resultado.saldo();
         cumpleBuro = resultado.buro();
+        scoreBuro = buro.exitosa() ? buro.score() : null;
         dictamen = resultado.dictamen();
         motivo = resultado.motivo();
         fechaEvaluacion = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
@@ -74,6 +78,6 @@ class EvaluacionRiesgo {
 
     DictamenRiesgo resultado() {
         return new DictamenRiesgo(uuidDictamenRiesgo, idSolicitud, dictamen, motivo, fechaEvaluacion,
-                vigenteHasta, cumpleCapacidad, cumpleSaldo, cumpleBuro, limiteRemanente, limiteSaldoPromedio);
+                vigenteHasta, cumpleCapacidad, cumpleSaldo, cumpleBuro, limiteRemanente, limiteSaldoPromedio, scoreBuro);
     }
 }
