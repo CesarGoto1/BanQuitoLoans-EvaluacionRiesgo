@@ -17,11 +17,14 @@ class RegistroEvaluacion {
     }
 
     @Transactional
-    public DictamenRiesgo guardar(EvaluacionRiesgo evaluacion, ConsultaBuro buro, ConsultaSaldoPromedio saldo) {
+    public DictamenRiesgo guardar(EvaluacionRiesgo evaluacion, HistorialCrediticio historial,
+                                   ConsultaSaldoPromedio saldo) {
         evaluaciones.save(evaluacion);
-        buro.vincular(evaluacion.id());
+        for (var consulta : historial.consultas()) {
+            consulta.vincular(evaluacion.id());
+            entidades.persist(consulta);
+        }
         saldo.vincular(evaluacion.id());
-        entidades.persist(buro);
         entidades.persist(saldo);
         return evaluacion.resultado();
     }

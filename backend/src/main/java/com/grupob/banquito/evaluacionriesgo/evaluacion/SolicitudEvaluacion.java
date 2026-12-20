@@ -5,13 +5,19 @@ import java.time.LocalDate;
 
 public record SolicitudEvaluacion(int idSolicitud, int idCliente, String cedulaCliente, BigDecimal monto,
                                   int plazoMeses, BigDecimal cuotaProyectada, BigDecimal teaAplicada,
-                                  BigDecimal ingresosMensuales, BigDecimal gastosMensuales, LocalDate fechaCorte) {
+                                  BigDecimal ingresosMensuales, BigDecimal gastosMensuales, LocalDate fechaCorte,
+                                  String numeroAutorizacion) {
 
     public SolicitudEvaluacion {
         if (idSolicitud <= 0 || idCliente <= 0 || plazoMeses <= 0 || fechaCorte == null
                 || cedulaCliente == null || !cedulaCliente.matches("[0-9]{10}")) {
             throw new IllegalArgumentException("Verifique la solicitud, el cliente, la cédula, el plazo y la fecha.");
         }
+        if (numeroAutorizacion == null || numeroAutorizacion.isBlank() || numeroAutorizacion.length() > 60
+                || numeroAutorizacion.chars().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("Se requiere la autorización del titular de hasta 60 caracteres.");
+        }
+        numeroAutorizacion = numeroAutorizacion.strip();
         validarDinero(monto);
         validarDinero(cuotaProyectada);
         validarDinero(ingresosMensuales);

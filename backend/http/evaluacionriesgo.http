@@ -20,14 +20,15 @@ X-Rol: ANALISTA
 {
   "idSolicitud": 10,
   "idCliente": 1,
-  "cedulaCliente": "1721001400",
+  "cedulaCliente": "1700000001",
   "monto": 5000.00,
   "plazoMeses": 24,
   "cuotaProyectada": 300.00,
   "teaAplicada": 0.1560,
   "ingresosMensuales": 1000.00,
   "gastosMensuales": 250.00,
-  "fechaCorte": "2026-12-12"
+  "fechaCorte": "2026-12-12",
+  "numeroAutorizacion": "AUT-PRUEBA-001"
 }
 
 ###

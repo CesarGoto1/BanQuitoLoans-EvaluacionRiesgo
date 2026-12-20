@@ -1,0 +1,45 @@
+name: bq-riesgo
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: dbOriginacionCartera
+      POSTGRES_PASSWORD: ${RIESGO_POSTGRES_PASSWORD:?Definir RIESGO_POSTGRES_PASSWORD en .env}
+      APP_PASSWORD: ${RIESGO_DB_PASSWORD:?Definir RIESGO_DB_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql
+      - ./database/iniciar-docker.sh:/docker-entrypoint-initdb.d/iniciar-docker.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d dbOriginacionCartera"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  riesgo:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${RIESGO_HTTP_PORT:-8102}:8102"
+      - "127.0.0.1:${RIESGO_GRPC_PORT:-9102}:9102"
+    environment:
+      HTTP_ADDRESS: 0.0.0.0
+      GRPC_ADDRESS: 0.0.0.0
+      GRPC_LOCAL: "true"
+      DB_MIGRAR: "true"
+      DB_URL: jdbc:postgresql://postgres:5432/dbOriginacionCartera
+      DB_USER: ms_riesgo
+      DB_PASSWORD: ${RIESGO_DB_PASSWORD}
+      IDENTIDAD_GRPC: ${IDENTIDAD_GRPC:-host.docker.internal:9109}
+      BURO_GRPC: ${BURO_GRPC:-host.docker.internal:9101}
+      PARAMETROS_GRPC: ${PARAMETROS_GRPC:-host.docker.internal:9108}
+      CUENTAS_URL: ${CUENTAS_URL:-http://host.docker.internal:8104}
+      ANDES_SCORE_URL: ${ANDES_SCORE_URL:-http://host.docker.internal:8110}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8102/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 30s
+volumes:
+  datos:

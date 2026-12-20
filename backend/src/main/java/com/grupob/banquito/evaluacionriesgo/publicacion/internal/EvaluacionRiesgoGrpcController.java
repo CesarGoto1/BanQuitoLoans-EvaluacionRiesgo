@@ -47,7 +47,8 @@ class EvaluacionRiesgoGrpcController extends EvaluacionRiesgoGrpc.EvaluacionRies
         return new SolicitudEvaluacion(peticion.getIdSolicitud(), peticion.getIdCliente(), peticion.getCedulaCliente(),
                 decimal(peticion.getMonto()), peticion.getPlazoMeses(), decimal(peticion.getCuotaProyectada()),
                 decimal(peticion.getTeaAplicada()), decimal(peticion.getIngresosMensuales()),
-                decimal(peticion.getGastosMensuales()), LocalDate.parse(peticion.getFechaCorte()));
+                decimal(peticion.getGastosMensuales()), LocalDate.parse(peticion.getFechaCorte()),
+                peticion.getNumeroAutorizacion());
     }
 
     private BigDecimal decimal(String valor) {

@@ -15,6 +15,7 @@ class ConsultaBuro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idConsultaBuro;
     private int idEvaluacion;
+    private String proveedor;
     private String idConsultaProveedor;
     private Integer score;
     private Boolean tieneCastigadas;
@@ -26,20 +27,30 @@ class ConsultaBuro {
     protected ConsultaBuro() {
     }
 
-    static ConsultaBuro exitosa(int idConsulta, int score, boolean castigadas) {
-        if (idConsulta <= 0 || score < 0 || score > 999) {
-            return fallida("RESPUESTA_INVALIDA");
+
+    static ConsultaBuro local(int idConsulta, int score, boolean castigadas) {
+        if (idConsulta <= 0) {
+            return fallida("BURO_B", "RESPUESTA_INVALIDA");
         }
-        ConsultaBuro consulta = new ConsultaBuro();
-        consulta.idConsultaProveedor = Integer.toString(idConsulta);
+        return resultado("BURO_B", Integer.toString(idConsulta), score, castigadas);
+    }
+
+    static ConsultaBuro resultado(String proveedor, String id, Integer score, boolean castigadas) {
+        if (id == null || id.isBlank() || id.length() > 100 || (score != null && (score < 0 || score > 999))) {
+            return fallida(proveedor, "RESPUESTA_INVALIDA");
+        }
+        var consulta = new ConsultaBuro();
+        consulta.proveedor = proveedor;
+        consulta.idConsultaProveedor = id;
         consulta.score = score;
         consulta.tieneCastigadas = castigadas;
         consulta.estado = "EXITOSA";
         return consulta;
     }
 
-    static ConsultaBuro fallida(String codigo) {
-        ConsultaBuro consulta = new ConsultaBuro();
+    static ConsultaBuro fallida(String proveedor, String codigo) {
+        var consulta = new ConsultaBuro();
+        consulta.proveedor = proveedor;
         consulta.estado = "DEADLINE_EXCEEDED".equals(codigo) ? "TIMEOUT" : "ERROR";
         consulta.codigoError = codigo;
         return consulta;
@@ -49,15 +60,19 @@ class ConsultaBuro {
         this.idEvaluacion = idEvaluacion;
     }
 
-    boolean exitosa() {
-        return "EXITOSA".equals(estado);
+    boolean completa() {
+        return "EXITOSA".equals(estado) && score != null && tieneCastigadas != null;
     }
 
-    int score() {
-        return score;
+    boolean scoreInsuficiente(int minimo) {
+        return score != null && score < minimo;
     }
 
     boolean tieneCastigadas() {
-        return tieneCastigadas;
+        return Boolean.TRUE.equals(tieneCastigadas);
+    }
+
+    String proveedor() {
+        return proveedor;
     }
 }

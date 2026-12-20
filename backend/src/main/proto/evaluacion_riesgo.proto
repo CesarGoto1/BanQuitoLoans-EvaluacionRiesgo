@@ -21,6 +21,7 @@ message PeticionEvaluacion {
   string gastos_mensuales = 8;
   int32 id_cliente = 9;
   string fecha_corte = 10;
+  string numero_autorizacion = 11;
 }
 
 message PeticionDictamen {

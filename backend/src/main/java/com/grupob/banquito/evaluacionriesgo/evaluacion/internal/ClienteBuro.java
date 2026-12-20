@@ -29,11 +29,11 @@ class ClienteBuro {
         try {
             var perfil = cliente.withDeadlineAfter(esperaMs, TimeUnit.MILLISECONDS).consultarPerfil(peticion);
             if (!perfil.hasScore() || !perfil.hasTieneCastigadas()) {
-                return ConsultaBuro.fallida("RESPUESTA_INVALIDA");
+                return ConsultaBuro.fallida("BURO_B", "RESPUESTA_INVALIDA");
             }
-            return ConsultaBuro.exitosa(perfil.getIdConsulta(), perfil.getScore(), perfil.getTieneCastigadas());
+            return ConsultaBuro.local(perfil.getIdConsulta(), perfil.getScore(), perfil.getTieneCastigadas());
         } catch (StatusRuntimeException ex) {
-            return ConsultaBuro.fallida(ex.getStatus().getCode().name());
+            return ConsultaBuro.fallida("BURO_B", ex.getStatus().getCode().name());
         }
     }
 }

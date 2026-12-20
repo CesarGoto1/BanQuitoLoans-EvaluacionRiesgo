@@ -17,7 +17,7 @@ record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal fact
                 && valor.stripTrailingZeros().scale() <= 4;
     }
 
-    Resultado evaluar(BigDecimal remanente, BigDecimal cuota, ConsultaBuro buro, ConsultaSaldoPromedio saldo) {
+    Resultado evaluar(BigDecimal remanente, BigDecimal cuota, HistorialCrediticio buro, ConsultaSaldoPromedio saldo) {
         BigDecimal limiteRemanente = remanente.max(BigDecimal.ZERO).multiply(factorRemanente)
                 .setScale(2, RoundingMode.HALF_UP);
         BigDecimal limiteSaldo = saldo.exitosa()
@@ -26,26 +26,24 @@ record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal fact
 
         boolean capacidad = remanente.signum() > 0 && cuota.compareTo(limiteRemanente) <= 0;
         boolean liquidez = saldo.exitosa() && cuota.compareTo(limiteSaldo) <= 0;
-        boolean historial = buro.exitosa() && buro.score() >= scoreMinimo && !buro.tieneCastigadas();
+        String rechazoBuro = buro.motivoRechazo(scoreMinimo);
+        boolean historial = buro.completo() && rechazoBuro == null;
 
-        String motivo = motivoRechazo(capacidad, buro, saldo, liquidez);
+        String motivo = motivoRechazo(capacidad, rechazoBuro, saldo, liquidez);
         if (motivo != null) {
             return new Resultado("NO_APTO", motivo, capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
         }
-        if (!buro.exitosa() || !saldo.exitosa()) {
-            return new Resultado("INDETERMINADO", "Evidencia incompleta de Buró o Cuentas.",
+        if (!buro.completo() || !saldo.exitosa()) {
+            return new Resultado("INDETERMINADO", "Evidencia incompleta de uno de los burós o de Cuentas.",
                     capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
         }
         return new Resultado("APTO", "Cumple las tres reglas de admisión.",
                 capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
     }
 
-    private String motivoRechazo(boolean capacidad, ConsultaBuro buro, ConsultaSaldoPromedio saldo, boolean liquidez) {
-        if (buro.exitosa() && buro.tieneCastigadas()) {
-            return "Existen obligaciones castigadas.";
-        }
-        if (buro.exitosa() && buro.score() < scoreMinimo) {
-            return "Score inferior al mínimo vigente.";
+    private String motivoRechazo(boolean capacidad, String rechazoBuro, ConsultaSaldoPromedio saldo, boolean liquidez) {
+        if (rechazoBuro != null) {
+            return rechazoBuro;
         }
         if (!capacidad) {
             return "Remanente no positivo o cuota superior a la capacidad de pago.";

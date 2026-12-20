@@ -16,7 +16,9 @@ class ReglasRiesgoTest {
 
     private final ReglasRiesgo reglas = new ReglasRiesgo(650, new BigDecimal("0.40"), new BigDecimal("0.30"));
     private final LocalDate fecha = LocalDate.of(2026, 12, 12);
-    private final ConsultaBuro historial = ConsultaBuro.exitosa(1, 650, false);
+    private final ConsultaBuro local = ConsultaBuro.local(1, 650, false);
+    private final ConsultaBuro externo = ConsultaBuro.resultado("ANDESSCORE", "CON-001", 650, false);
+    private final HistorialCrediticio historial = new HistorialCrediticio(local, externo);
     private final ConsultaSaldoPromedio saldo = ConsultaSaldoPromedio.exitosa(fecha, new BigDecimal("1000.00"));
 
     @ParameterizedTest
@@ -30,8 +32,8 @@ class ReglasRiesgoTest {
             "-1,1.00,900,false,NO_APTO"
     })
     void verificaLosLimites(BigDecimal remanente, BigDecimal cuota, int score, boolean castigos, String esperado) {
-        var buro = ConsultaBuro.exitosa(1, score, castigos);
-        assertEquals(esperado, reglas.evaluar(remanente, cuota, buro, saldo).dictamen());
+        var buro = ConsultaBuro.local(1, score, castigos);
+        assertEquals(esperado, reglas.evaluar(remanente, cuota, new HistorialCrediticio(buro, externo), saldo).dictamen());
     }
 
     @Test
@@ -45,17 +47,17 @@ class ReglasRiesgoTest {
     @Test
     void noApruebaConDatosIncompletos() {
         var sinSaldo = ConsultaSaldoPromedio.fallida(fecha, true);
-        var sinBuro = ConsultaBuro.fallida("NOT_FOUND");
+        var sinBuro = ConsultaBuro.fallida("BURO_B", "NOT_FOUND");
         assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, historial, sinSaldo).dictamen());
-        assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, sinBuro, saldo).dictamen());
+        assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, new HistorialCrediticio(sinBuro, externo), saldo).dictamen());
         assertEquals("NO_APTO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
-                ConsultaBuro.exitosa(1, 400, false), sinSaldo).dictamen());
+                new HistorialCrediticio(ConsultaBuro.local(1, 400, false), externo), sinSaldo).dictamen());
     }
 
     @Test
     void unScoreFueraDeRangoNoEsEvidenciaValida() {
         assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
-                ConsultaBuro.exitosa(1, 1000, false), saldo).dictamen());
+                new HistorialCrediticio(ConsultaBuro.local(1, 1000, false), externo), saldo).dictamen());
     }
 
     @Test
@@ -77,5 +79,24 @@ class ReglasRiesgoTest {
 
     private ValorParametro valor(String codigo, String valor, String unidad) {
         return ValorParametro.newBuilder().setCodigo(codigo).setValorNumerico(valor).setUnidad(unidad).build();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"650,false,APTO", "649,false,NO_APTO", "999,true,NO_APTO",
+            ",false,INDETERMINADO", ",true,NO_APTO", "1000,false,INDETERMINADO"})
+    void evaluaElSegundoBuro(Integer score, boolean castigos, String dictamen) {
+        var andes = ConsultaBuro.resultado("ANDESSCORE", "CON-002", score, castigos);
+        var evidencia = new HistorialCrediticio(local, andes);
+        assertEquals(dictamen, reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE, evidencia, saldo).dictamen());
+    }
+
+    @Test
+    void elRechazoConfirmadoPrevaleceAunqueFalleUnProveedor() {
+        var fallo = ConsultaBuro.fallida("ANDESSCORE", "DEADLINE_EXCEEDED");
+        var insuficiente = ConsultaBuro.local(1, 649, false);
+        assertEquals("NO_APTO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
+                new HistorialCrediticio(insuficiente, fallo), saldo).dictamen());
+        assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
+                new HistorialCrediticio(local, fallo), saldo).dictamen());
     }
 }

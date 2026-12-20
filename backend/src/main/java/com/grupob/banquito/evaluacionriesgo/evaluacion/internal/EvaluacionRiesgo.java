@@ -44,7 +44,8 @@ class EvaluacionRiesgo {
     protected EvaluacionRiesgo() {
     }
 
-    EvaluacionRiesgo(SolicitudEvaluacion solicitud, ReglasRiesgo reglas, ConsultaBuro buro, ConsultaSaldoPromedio saldo) {
+    EvaluacionRiesgo(SolicitudEvaluacion solicitud, ReglasRiesgo reglas, HistorialCrediticio buro,
+                     ConsultaSaldoPromedio saldo) {
         idSolicitud = solicitud.idSolicitud();
         cedulaCliente = solicitud.cedulaCliente();
         monto = solicitud.monto();

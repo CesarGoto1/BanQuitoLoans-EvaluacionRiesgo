@@ -13,14 +13,17 @@ class EvaluacionServiceImpl implements EvaluacionService {
 
     private final ClienteParametros parametros;
     private final ClienteBuro buro;
+    private final ClienteAndesScore andesScore;
     private final ClienteCuentas cuentas;
     private final RegistroEvaluacion registro;
     private final EvaluacionRepository evaluaciones;
 
-    EvaluacionServiceImpl(ClienteParametros parametros, ClienteBuro buro, ClienteCuentas cuentas,
+    EvaluacionServiceImpl(ClienteParametros parametros, ClienteBuro buro, ClienteAndesScore andesScore,
+                          ClienteCuentas cuentas,
                           RegistroEvaluacion registro, EvaluacionRepository evaluaciones) {
         this.parametros = parametros;
         this.buro = buro;
+        this.andesScore = andesScore;
         this.cuentas = cuentas;
         this.registro = registro;
         this.evaluaciones = evaluaciones;
@@ -29,7 +32,9 @@ class EvaluacionServiceImpl implements EvaluacionService {
     @Override
     public DictamenRiesgo evaluar(SolicitudEvaluacion solicitud) {
         var reglas = parametros.vigentes(solicitud.fechaCorte());
-        var historial = buro.consultar(solicitud.cedulaCliente(), solicitud.idSolicitud());
+        var local = buro.consultar(solicitud.cedulaCliente(), solicitud.idSolicitud());
+        var externo = andesScore.consultar(solicitud.cedulaCliente(), solicitud.numeroAutorizacion());
+        var historial = new HistorialCrediticio(local, externo);
         var saldo = cuentas.consultar(solicitud.idCliente(), solicitud.fechaCorte());
         var evaluacion = new EvaluacionRiesgo(solicitud, reglas, historial, saldo);
         return registro.guardar(evaluacion, historial, saldo);

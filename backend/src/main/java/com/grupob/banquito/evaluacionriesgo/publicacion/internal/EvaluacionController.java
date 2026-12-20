@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,11 +29,16 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/v1/evaluaciones-riesgo")
 @Tag(name = "Evaluación de riesgo", description = "Consulta para analistas activos. Requiere Identidad.")
-@ApiResponse(responseCode = "400", description = "Datos inválidos")
-@ApiResponse(responseCode = "401", description = "Falta identificación o rol, o la sesión no es válida")
-@ApiResponse(responseCode = "403", description = "Solo para analistas activos")
-@ApiResponse(responseCode = "404", description = "Dictamen no encontrado para la solicitud")
-@ApiResponse(responseCode = "503", description = "Dependencia indispensable no disponible")
+@ApiResponse(responseCode = "400", description = "Datos inválidos",
+        content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+@ApiResponse(responseCode = "401", description = "Falta identificación o rol, o la sesión no es válida",
+        content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+@ApiResponse(responseCode = "403", description = "Solo para analistas activos",
+        content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+@ApiResponse(responseCode = "404", description = "Dictamen no encontrado para la solicitud",
+        content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+@ApiResponse(responseCode = "503", description = "Dependencia indispensable no disponible",
+        content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
 class EvaluacionController {
 
     private final EvaluacionService evaluaciones;
@@ -50,18 +56,19 @@ class EvaluacionController {
                         {
                             "idSolicitud": 10,
                             "idCliente": 1,
-                            "cedulaCliente": "1721001400",
+                            "cedulaCliente": "1700000001",
                             "monto": 5000.00,
                             "plazoMeses": 24,
                             "cuotaProyectada": 300.00,
                             "teaAplicada": 0.1560,
                             "ingresosMensuales": 1000.00,
                             "gastosMensuales": 250.00,
-                            "fechaCorte": "2026-12-12"
+                            "fechaCorte": "2026-12-12",
+                            "numeroAutorizacion": "AUT-PRUEBA-001"
                         }
                         """)))
     @Operation(summary = "Emite un nuevo dictamen con la cuota total y la fecha de corte de la solicitud",
-            description = "TEA en fracción. Cada emisión genera otro UUID. La consulta posterior no reevalúa.")
+            description = "Requiere autorización del titular. Consulta ambos burós. Cada emisión genera otro UUID.")
     @ApiResponse(responseCode = "201", description = "Dictamen APTO, NO_APTO o INDETERMINADO",
             useReturnTypeSchema = true)
     ResponseEntity<DictamenRiesgo> evaluar(
