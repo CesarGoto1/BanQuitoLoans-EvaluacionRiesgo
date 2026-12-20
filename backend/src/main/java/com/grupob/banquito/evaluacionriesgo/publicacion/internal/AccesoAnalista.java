@@ -21,9 +21,11 @@ class AccesoAnalista {
 
     AccesoAnalista(@Value("${integraciones.identidad}") String destino,
                    @Value("${integraciones.espera-ms}") int esperaMs,
-                    @Value("${integraciones.grpc-local}") boolean grpcLocal) {
+                   @Value("${integraciones.grpc-local}") boolean grpcLocal,
+                   @Value("${integraciones.grpc-tls}") Boolean tls) {
         var constructor = ManagedChannelBuilder.forTarget(destino);
-        if (grpcLocal || destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:")) {
+        boolean local = grpcLocal || destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:");
+        if (tls == null ? local : !tls) {
             constructor.usePlaintext();
         }
         this.canal = constructor.build();

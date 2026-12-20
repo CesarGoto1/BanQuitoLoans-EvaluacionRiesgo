@@ -35,7 +35,7 @@ class EvaluacionServiceImpl implements EvaluacionService {
         var local = buro.consultar(solicitud.cedulaCliente(), solicitud.idSolicitud());
         var externo = andesScore.consultar(solicitud.cedulaCliente(), solicitud.numeroAutorizacion());
         var historial = new HistorialCrediticio(local, externo);
-        var saldo = cuentas.consultar(solicitud.idCliente(), solicitud.fechaCorte());
+        var saldo = cuentas.consultar(solicitud.cedulaCliente(), solicitud.fechaCorte());
         var evaluacion = new EvaluacionRiesgo(solicitud, reglas, historial, saldo);
         return registro.guardar(evaluacion, historial, saldo);
     }

@@ -10,9 +10,12 @@ import org.springframework.context.annotation.Configuration;
 class ClientesGrpc {
 
     private final boolean grpcLocal;
+    private final Boolean tls;
 
-    ClientesGrpc(@Value("${integraciones.grpc-local}") boolean grpcLocal) {
+    ClientesGrpc(@Value("${integraciones.grpc-local}") boolean grpcLocal,
+                 @Value("${integraciones.grpc-tls}") Boolean tls) {
         this.grpcLocal = grpcLocal;
+        this.tls = tls;
     }
 
     @Bean(destroyMethod = "shutdownNow")
@@ -27,7 +30,8 @@ class ClientesGrpc {
 
     private ManagedChannel canal(String destino) {
         var canal = ManagedChannelBuilder.forTarget(destino);
-        if (grpcLocal || destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:")) {
+        boolean local = grpcLocal || destino.startsWith("localhost:") || destino.startsWith("127.0.0.1:");
+        if (tls == null ? local : !tls) {
             canal.usePlaintext();
         }
         return canal.build();
