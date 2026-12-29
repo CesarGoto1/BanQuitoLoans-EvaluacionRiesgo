@@ -13,11 +13,6 @@ class ClientesGrpc {
     private boolean tls;
 
     @Bean(destroyMethod = "shutdownNow")
-    ManagedChannel canalBuro(@Value("${integraciones.buro}") String destino) {
-        return canal(destino);
-    }
-
-    @Bean(destroyMethod = "shutdownNow")
     ManagedChannel canalParametros(@Value("${integraciones.parametros}") String destino) {
         return canal(destino);
     }
