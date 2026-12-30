@@ -16,6 +16,7 @@ class ConsultaBuro {
     private Integer idConsultaBuro;
     private int idEvaluacion;
     private String idConsultaProveedor;
+    private String numeroAutorizacion;
     private Integer score;
     private Boolean tieneCastigadas;
     private String estado;
@@ -26,15 +27,16 @@ class ConsultaBuro {
     protected ConsultaBuro() {
     }
 
-    static ConsultaBuro exitosa(int idConsulta, int score, boolean castigadas) {
+    static ConsultaBuro exitosa(int idConsulta, Integer score, boolean castigadas) {
         if (idConsulta <= 0) {
             return fallida("RESPUESTA_INVALIDA");
         }
         return exitosa(Integer.toString(idConsulta), score, castigadas);
     }
 
-    static ConsultaBuro exitosa(String idConsulta, int score, boolean castigadas) {
-        if (idConsulta == null || idConsulta.isBlank() || idConsulta.length() > 100 || score < 0 || score > 999) {
+    static ConsultaBuro exitosa(String idConsulta, Integer score, boolean castigadas) {
+        if (idConsulta == null || idConsulta.isBlank() || idConsulta.length() > 100
+                || (score != null && (score < 0 || score > 999))) {
             return fallida("RESPUESTA_INVALIDA");
         }
         ConsultaBuro consulta = new ConsultaBuro();
@@ -52,6 +54,11 @@ class ConsultaBuro {
         return consulta;
     }
 
+    ConsultaBuro autorizada(String numeroAutorizacion) {
+        this.numeroAutorizacion = numeroAutorizacion;
+        return this;
+    }
+
     void vincular(int idEvaluacion) {
         this.idEvaluacion = idEvaluacion;
     }
@@ -60,11 +67,19 @@ class ConsultaBuro {
         return "EXITOSA".equals(estado);
     }
 
-    int score() {
+    boolean sinHistorial() {
+        return exitosa() && score == null;
+    }
+
+    Integer score() {
         return score;
     }
 
     boolean tieneCastigadas() {
-        return tieneCastigadas;
+        return Boolean.TRUE.equals(tieneCastigadas);
+    }
+
+    String numeroAutorizacion() {
+        return numeroAutorizacion;
     }
 }

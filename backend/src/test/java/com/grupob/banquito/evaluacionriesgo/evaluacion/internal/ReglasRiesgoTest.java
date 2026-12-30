@@ -53,6 +53,35 @@ class ReglasRiesgoTest {
     }
 
     @Test
+    void sinHistorialEnElBuroVaARevisionManual() {
+        var sinHistorial = ConsultaBuro.exitosa(1, null, false);
+        var resultado = reglas.evaluar(new BigDecimal("750.00"), new BigDecimal("300.00"), sinHistorial, saldo);
+        assertEquals("REVISION_MANUAL", resultado.dictamen());
+        assertEquals(false, resultado.buro());
+    }
+
+    @Test
+    void sinHistorialPeroSinCapacidadSeRechaza() {
+        var sinHistorial = ConsultaBuro.exitosa(1, null, false);
+        assertEquals("NO_APTO", reglas.evaluar(new BigDecimal("100.00"), new BigDecimal("300.00"), sinHistorial, saldo)
+                .dictamen());
+    }
+
+    @Test
+    void sinHistorialConCastigadasSeRechaza() {
+        var sinHistorial = ConsultaBuro.exitosa(1, null, true);
+        assertEquals("NO_APTO", reglas.evaluar(new BigDecimal("750.00"), new BigDecimal("300.00"), sinHistorial, saldo)
+                .dictamen());
+    }
+
+    @Test
+    void buroNoDisponibleQuedaIndeterminado() {
+        var resultado = reglas.evaluar(new BigDecimal("750.00"), new BigDecimal("300.00"),
+                ConsultaBuro.fallida("HTTP_503"), saldo);
+        assertEquals("INDETERMINADO", resultado.dictamen());
+    }
+
+    @Test
     void unScoreFueraDeRangoNoEsEvidenciaValida() {
         assertEquals("INDETERMINADO", reglas.evaluar(BigDecimal.TEN, BigDecimal.ONE,
                 ConsultaBuro.exitosa(1, 1000, false), saldo).dictamen());

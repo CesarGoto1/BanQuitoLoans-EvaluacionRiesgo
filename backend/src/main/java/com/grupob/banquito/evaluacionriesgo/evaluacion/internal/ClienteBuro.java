@@ -1,14 +1,8 @@
 package com.grupob.banquito.evaluacionriesgo.evaluacion.internal;
 
-import com.grupob.banquito.burocredito.grpc.BuroCreditoGrpc;
-import com.grupob.banquito.burocredito.grpc.PeticionPerfil;
-import io.grpc.ManagedChannel;
-import io.grpc.StatusRuntimeException;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -22,19 +16,15 @@ import tools.jackson.databind.JsonNode;
 @Component
 class ClienteBuro {
 
-    private final BuroCreditoGrpc.BuroCreditoBlockingStub cliente;
     private final RestClient clienteRest;
-    private final int esperaMs;
     private final boolean simulado;
     private final String entidad;
 
-    ClienteBuro(@Qualifier("canalBuro") ManagedChannel canal, RestClient.Builder constructor,
-                @Value("${integraciones.espera-ms}") int esperaMs,
+    ClienteBuro(RestClient.Builder constructor,
+                @Value("${integraciones.buro-espera-ms}") int esperaMs,
                 @Value("${integraciones.buro-simulado:false}") boolean simulado,
                 @Value("${integraciones.buro-url:}") String urlRest,
                 @Value("${integraciones.buro-entidad:BanQuito}") String entidad) {
-        this.cliente = BuroCreditoGrpc.newBlockingStub(canal);
-        this.esperaMs = esperaMs;
         this.simulado = simulado;
         this.entidad = entidad;
         if (urlRest.isBlank()) {
@@ -47,32 +37,23 @@ class ClienteBuro {
         }
     }
 
-    ConsultaBuro consultar(String cedula, int idSolicitud) {
-        if (simulado) {
-            return ConsultaBuro.exitosa(idSolicitud, 750, false);
-        }
-        if (clienteRest != null) {
-            return consultarRest(cedula, idSolicitud);
-        }
-        var peticion = PeticionPerfil.newBuilder()
-                .setIdentificacion(cedula)
-                .setConsumidor("evaluacionriesgo")
-                .setMotivo("Admisión de solicitud " + idSolicitud)
-                .build();
-        try {
-            var perfil = cliente.withDeadlineAfter(esperaMs, TimeUnit.MILLISECONDS).consultarPerfil(peticion);
-            if (!perfil.hasScore() || !perfil.hasTieneCastigadas()) {
-                return ConsultaBuro.fallida("RESPUESTA_INVALIDA");
-            }
-            return ConsultaBuro.exitosa(perfil.getIdConsulta(), perfil.getScore(), perfil.getTieneCastigadas());
-        } catch (StatusRuntimeException ex) {
-            return ConsultaBuro.fallida(ex.getStatus().getCode().name());
-        }
+    static String numeroAutorizacion(int idSolicitud) {
+        return String.format("AUT-BQ-%06d", idSolicitud);
     }
 
-    private ConsultaBuro consultarRest(String cedula, int idSolicitud) {
-        var peticion = new PeticionConsulta("CEDULA", cedula, String.format("AUT-BQ-%06d", idSolicitud),
-                entidad, "EVALUACION_CREDITO");
+    ConsultaBuro consultar(String cedula, int idSolicitud) {
+        String autorizacion = numeroAutorizacion(idSolicitud);
+        if (simulado) {
+            return ConsultaBuro.exitosa(idSolicitud, 750, false).autorizada(autorizacion);
+        }
+        if (clienteRest == null) {
+            return ConsultaBuro.fallida("BURO_URL_NO_CONFIGURADA").autorizada(autorizacion);
+        }
+        return consultarRest(cedula, idSolicitud, autorizacion).autorizada(autorizacion);
+    }
+
+    private ConsultaBuro consultarRest(String cedula, int idSolicitud, String autorizacion) {
+        var peticion = new PeticionConsulta("CEDULA", cedula, autorizacion, entidad, "EVALUACION_CREDITO");
         try {
             var respuesta = clienteRest.post()
                     .uri("/consultas")
@@ -97,12 +78,13 @@ class ClienteBuro {
             return ConsultaBuro.fallida("RESPUESTA_INVALIDA");
         }
         var score = buscar(respuesta, "score", "puntaje", "puntajeCredito", "scoreCrediticio");
-        if (score == null || !score.isNumber()) {
+        if (score == null || !(score.isNull() || score.isNumber())) {
             return ConsultaBuro.fallida("RESPUESTA_INVALIDA");
         }
         var id = buscar(respuesta, "idConsulta", "numeroConsulta", "codigoConsulta", "id");
         String idProveedor = id == null || id.isNull() ? "SOL-" + idSolicitud : id.asString();
-        return ConsultaBuro.exitosa(idProveedor, score.asInt(), tieneCastigadas(respuesta));
+        Integer valorScore = score.isNull() ? null : score.asInt();
+        return ConsultaBuro.exitosa(idProveedor, valorScore, tieneCastigadas(respuesta));
     }
 
     private static boolean tieneCastigadas(JsonNode respuesta) {

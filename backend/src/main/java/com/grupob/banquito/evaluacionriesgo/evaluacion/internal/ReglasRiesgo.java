@@ -6,6 +6,11 @@ import java.math.RoundingMode;
 
 record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal factorSaldo) {
 
+    static final String APTO = "APTO";
+    static final String NO_APTO = "NO_APTO";
+    static final String INDETERMINADO = "INDETERMINADO";
+    static final String REVISION_MANUAL = "REVISION_MANUAL";
+
     ReglasRiesgo {
         if (scoreMinimo < 0 || scoreMinimo > 999 || !fraccionValida(factorRemanente) || !fraccionValida(factorSaldo)) {
             throw new ParametrosNoDisponiblesException();
@@ -26,17 +31,23 @@ record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal fact
 
         boolean capacidad = remanente.signum() > 0 && cuota.compareTo(limiteRemanente) <= 0;
         boolean liquidez = saldo.exitosa() && cuota.compareTo(limiteSaldo) <= 0;
-        boolean historial = buro.exitosa() && buro.score() >= scoreMinimo && !buro.tieneCastigadas();
+        boolean historial = buro.exitosa() && !buro.sinHistorial() && buro.score() >= scoreMinimo
+                && !buro.tieneCastigadas();
 
         String motivo = motivoRechazo(capacidad, buro, saldo, liquidez);
         if (motivo != null) {
-            return new Resultado("NO_APTO", motivo, capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
+            return new Resultado(NO_APTO, motivo, capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
         }
         if (!buro.exitosa() || !saldo.exitosa()) {
-            return new Resultado("INDETERMINADO", "Evidencia incompleta de Buró o Cuentas.",
+            return new Resultado(INDETERMINADO, motivoIndeterminado(buro),
                     capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
         }
-        return new Resultado("APTO", "Cumple las tres reglas de admisión.",
+        if (buro.sinHistorial()) {
+            return new Resultado(REVISION_MANUAL,
+                    "El cliente no tiene historial en el Buró (score nulo); la decisión es del analista.",
+                    capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
+        }
+        return new Resultado(APTO, "Cumple las tres reglas de admisión.",
                 capacidad, liquidez, historial, limiteRemanente, limiteSaldo);
     }
 
@@ -44,7 +55,7 @@ record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal fact
         if (buro.exitosa() && buro.tieneCastigadas()) {
             return "Existen obligaciones castigadas.";
         }
-        if (buro.exitosa() && buro.score() < scoreMinimo) {
+        if (buro.exitosa() && !buro.sinHistorial() && buro.score() < scoreMinimo) {
             return "Score inferior al mínimo vigente.";
         }
         if (!capacidad) {
@@ -54,6 +65,13 @@ record ReglasRiesgo(int scoreMinimo, BigDecimal factorRemanente, BigDecimal fact
             return "La cuota supera el límite del saldo promedio.";
         }
         return null;
+    }
+
+    private String motivoIndeterminado(ConsultaBuro buro) {
+        if (!buro.exitosa()) {
+            return "El Buró no respondió a tiempo o no está disponible; la solicitud queda pendiente.";
+        }
+        return "No se pudo obtener el saldo promedio de Core de Pasivos; la solicitud queda pendiente.";
     }
 
     record Resultado(String dictamen, String motivo, boolean capacidad, boolean saldo, boolean buro,

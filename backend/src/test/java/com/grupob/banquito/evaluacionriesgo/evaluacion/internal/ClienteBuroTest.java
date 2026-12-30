@@ -28,6 +28,30 @@ class ClienteBuroTest {
     }
 
     @Test
+    void scoreNuloEsClienteSinHistorial() {
+        var consulta = ClienteBuro.interpretar(json.readTree(
+                "{\"idConsulta\":\"CON-MOCK-005\",\"score\":null,\"resumen\":{\"obligacionesCastigadas\":0},"
+                        + "\"obligaciones\":[]}"), 5);
+        assertThat(consulta.exitosa()).isTrue();
+        assertThat(consulta.sinHistorial()).isTrue();
+        assertThat(consulta.score()).isNull();
+        assertThat(consulta.tieneCastigadas()).isFalse();
+    }
+
+    @Test
+    void leeObligacionesCastigadasDelResumen() {
+        var consulta = ClienteBuro.interpretar(json.readTree(
+                "{\"idConsulta\":\"CON-MOCK-004\",\"score\":534,\"resumen\":{\"obligacionesCastigadas\":1}}"), 4);
+        assertThat(consulta.exitosa()).isTrue();
+        assertThat(consulta.tieneCastigadas()).isTrue();
+    }
+
+    @Test
+    void generaElNumeroDeAutorizacionPorSolicitud() {
+        assertThat(ClienteBuro.numeroAutorizacion(42)).isEqualTo("AUT-BQ-000042");
+    }
+
+    @Test
     void sinScoreLaConsultaFalla() {
         var consulta = ClienteBuro.interpretar(json.readTree("{\"mensaje\":\"no encontrado\"}"), 3);
         assertThat(consulta.exitosa()).isFalse();
