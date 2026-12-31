@@ -76,8 +76,8 @@ class EvaluacionRiesgo {
         return idEvaluacionRiesgo;
     }
 
-    String cedulaCliente() {
-        return cedulaCliente;
+    int idSolicitud() {
+        return idSolicitud;
     }
 
     int scoreMinimo() {
