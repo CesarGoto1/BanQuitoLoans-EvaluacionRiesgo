@@ -9,4 +9,6 @@ interface EvaluacionRepository extends Repository<EvaluacionRiesgo, Integer> {
     EvaluacionRiesgo save(EvaluacionRiesgo evaluacion);
 
     Optional<EvaluacionRiesgo> findByUuidDictamenRiesgoAndIdSolicitud(UUID uuidDictamenRiesgo, int idSolicitud);
+
+    Optional<EvaluacionRiesgo> findFirstByIdSolicitudOrderByIdEvaluacionRiesgoDesc(int idSolicitud);
 }

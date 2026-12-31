@@ -2,6 +2,7 @@ package com.grupob.banquito.evaluacionriesgo.publicacion.internal;
 
 import com.grupob.banquito.evaluacionriesgo.evaluacion.DictamenRiesgo;
 import com.grupob.banquito.evaluacionriesgo.evaluacion.EvaluacionService;
+import com.grupob.banquito.evaluacionriesgo.evaluacion.InformeBuro;
 import com.grupob.banquito.evaluacionriesgo.evaluacion.SolicitudEvaluacion;
 import java.net.URI;
 import java.util.UUID;
@@ -75,6 +76,24 @@ class EvaluacionController {
         URI ubicacion = URI.create("/api/v1/evaluaciones-riesgo/" + resultado.uuidDictamen()
                 + "?idSolicitud=" + resultado.idSolicitud());
         return ResponseEntity.created(ubicacion).body(resultado);
+    }
+
+    @GetMapping("/informe-buro")
+    @Operation(summary = "Informe de la última consulta al Buró de una solicitud, sin volver a consultarlo")
+    @ApiResponse(responseCode = "200", description = "Informe registrado", useReturnTypeSchema = true)
+    InformeBuro informeBuro(
+            @Parameter(required = true, example = "1799999901")
+            @RequestHeader(value = "X-Identificacion", required = false) String identificacion,
+            @Parameter(required = true, example = "ANALISTA")
+            @RequestHeader(value = "X-Rol", required = false) String rol,
+            @Parameter(example = "10") @RequestParam int idSolicitud) {
+        acceso.verificar(identificacion, rol);
+        if (idSolicitud <= 0) {
+            throw new IllegalArgumentException();
+        }
+        return evaluaciones.informeBuro(idSolicitud)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "La solicitud no tiene consultas al Buró."));
     }
 
     @GetMapping("/{uuid}")
