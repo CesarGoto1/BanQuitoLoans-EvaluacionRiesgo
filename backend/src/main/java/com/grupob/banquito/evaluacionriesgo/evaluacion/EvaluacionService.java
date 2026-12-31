@@ -8,4 +8,6 @@ public interface EvaluacionService {
     DictamenRiesgo evaluar(SolicitudEvaluacion solicitud);
 
     Optional<DictamenRiesgo> consultar(UUID uuidDictamen, int idSolicitud);
+
+    Optional<InformeBuro> informeBuro(int idSolicitud);
 }

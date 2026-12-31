@@ -1,11 +1,18 @@
 package com.grupob.banquito.evaluacionriesgo.evaluacion.internal;
 
+import com.grupob.banquito.evaluacionriesgo.evaluacion.InformeBuro;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "consultasBuro")
@@ -22,6 +29,15 @@ class ConsultaBuro {
     private String estado;
     private String codigoError;
     private OffsetDateTime consultadaEn = OffsetDateTime.now();
+    private OffsetDateTime fechaProveedor;
+    private Integer obligacionesVigentes;
+    private Integer obligacionesVencidas;
+    private Integer obligacionesCastigadas;
+    private BigDecimal montoTotalCastigado;
+    private BigDecimal deudaTotal;
+    @OneToMany(mappedBy = "consulta", cascade = CascadeType.PERSIST)
+    @OrderBy("idObligacionBuro")
+    private List<ObligacionBuro> obligaciones = new ArrayList<>();
     private String usuarioCreacion = "evaluacionriesgo";
 
     protected ConsultaBuro() {
@@ -57,6 +73,31 @@ class ConsultaBuro {
     ConsultaBuro autorizada(String numeroAutorizacion) {
         this.numeroAutorizacion = numeroAutorizacion;
         return this;
+    }
+
+    ConsultaBuro detallada(DetalleBuro detalle) {
+        if (!exitosa()) {
+            return this;
+        }
+        fechaProveedor = detalle.fechaProveedor();
+        var resumen = detalle.resumen();
+        if (resumen != null) {
+            obligacionesVigentes = resumen.obligacionesVigentes();
+            obligacionesVencidas = resumen.obligacionesVencidas();
+            obligacionesCastigadas = resumen.obligacionesCastigadas();
+            montoTotalCastigado = resumen.montoTotalCastigado();
+            deudaTotal = resumen.deudaTotal();
+        }
+        detalle.obligaciones().forEach(datos -> obligaciones.add(new ObligacionBuro(this, datos)));
+        return this;
+    }
+
+    InformeBuro informe(int idSolicitud, String cedula, int scoreMinimo) {
+        var resumen = deudaTotal == null ? null : new InformeBuro.Resumen(obligacionesVigentes,
+                obligacionesVencidas, obligacionesCastigadas, montoTotalCastigado, deudaTotal);
+        return new InformeBuro(idSolicitud, cedula, estado, idConsultaProveedor, numeroAutorizacion,
+                fechaProveedor != null ? fechaProveedor : consultadaEn, score, scoreMinimo, resumen,
+                obligaciones.stream().map(ObligacionBuro::datos).toList());
     }
 
     void vincular(int idEvaluacion) {

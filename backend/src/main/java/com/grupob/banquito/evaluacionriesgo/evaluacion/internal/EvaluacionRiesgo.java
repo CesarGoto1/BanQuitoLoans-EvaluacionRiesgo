@@ -76,6 +76,14 @@ class EvaluacionRiesgo {
         return idEvaluacionRiesgo;
     }
 
+    String cedulaCliente() {
+        return cedulaCliente;
+    }
+
+    int scoreMinimo() {
+        return reglaScoreMinimo;
+    }
+
     DictamenRiesgo resultado() {
         return new DictamenRiesgo(uuidDictamenRiesgo, idSolicitud, dictamen, motivo, fechaEvaluacion,
                 vigenteHasta, cumpleCapacidad, cumpleSaldo, cumpleBuro, limiteRemanente, limiteSaldoPromedio, scoreBuro);

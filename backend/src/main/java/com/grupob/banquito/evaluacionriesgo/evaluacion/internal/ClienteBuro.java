@@ -24,7 +24,7 @@ class ClienteBuro {
                 @Value("${integraciones.buro-espera-ms}") int esperaMs,
                 @Value("${integraciones.buro-simulado:false}") boolean simulado,
                 @Value("${integraciones.buro-url:}") String urlRest,
-                @Value("${integraciones.buro-entidad:BanQuito}") String entidad) {
+                @Value("${integraciones.buro-entidad:BANCO_GRUPO_B}") String entidad) {
         this.simulado = simulado;
         this.entidad = entidad;
         if (urlRest.isBlank()) {
@@ -37,12 +37,12 @@ class ClienteBuro {
         }
     }
 
-    static String numeroAutorizacion(int idSolicitud) {
-        return String.format("AUT-BQ-%06d", idSolicitud);
+    static String numeroAutorizacion(int anio, int idSolicitud) {
+        return String.format("AUT-%04d-%06d", anio, idSolicitud);
     }
 
-    ConsultaBuro consultar(String cedula, int idSolicitud) {
-        String autorizacion = numeroAutorizacion(idSolicitud);
+    ConsultaBuro consultar(String cedula, int idSolicitud, int anio) {
+        String autorizacion = numeroAutorizacion(anio, idSolicitud);
         if (simulado) {
             return ConsultaBuro.exitosa(idSolicitud, 750, false).autorizada(autorizacion);
         }
@@ -84,7 +84,8 @@ class ClienteBuro {
         var id = buscar(respuesta, "idConsulta", "numeroConsulta", "codigoConsulta", "id");
         String idProveedor = id == null || id.isNull() ? "SOL-" + idSolicitud : id.asString();
         Integer valorScore = score.isNull() ? null : score.asInt();
-        return ConsultaBuro.exitosa(idProveedor, valorScore, tieneCastigadas(respuesta));
+        return ConsultaBuro.exitosa(idProveedor, valorScore, tieneCastigadas(respuesta))
+                .detallada(DetalleBuro.leer(respuesta));
     }
 
     private static boolean tieneCastigadas(JsonNode respuesta) {
