@@ -2,8 +2,12 @@ package com.grupob.banquito.evaluacionriesgo.evaluacion.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 class ClienteBuroTest {
@@ -53,6 +57,25 @@ class ClienteBuroTest {
     }
 
     @Test
+    void distingueElBuroLentoDelCaido() throws IOException {
+        var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        servidor.createContext("/", intercambio -> {
+            try {
+                Thread.sleep(700);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+            intercambio.close();
+        });
+        servidor.start();
+        var cliente = new ClienteBuro(RestClient.builder(), 200, false,
+                "http://127.0.0.1:" + servidor.getAddress().getPort(), "BANCO_GRUPO_B");
+        assertThat(cliente.consultar("1799999998", 1, 2026).informe(null, 650).estado()).isEqualTo("TIMEOUT");
+        servidor.stop(0);
+        assertThat(cliente.consultar("1799999998", 1, 2026).informe(null, 650).estado()).isEqualTo("ERROR");
+    }
+
+    @Test
     void sinScoreLaConsultaFalla() {
         var consulta = ClienteBuro.interpretar(json.readTree("{\"mensaje\":\"no encontrado\"}"), 3);
         assertThat(consulta.exitosa()).isFalse();
@@ -69,7 +92,7 @@ class ClienteBuroTest {
                     "saldoPendiente":2299.75,"diasMora":0,"montoCastigado":0.00},
                    {"entidad":"BANCO_GRUPO_B","numeroOperacion":"OP-2026-000001","tipo":"CONSUMO",
                     "estado":"VIGENTE","saldoPendiente":5000,"diasMora":0,"montoCastigado":0}]}
-                """), 8).autorizada("AUT-2026-000008").informe(8, "1023745563", 650);
+                """), 8).autorizada("AUT-2026-000008").informe(8, 650);
 
         assertThat(informe.estado()).isEqualTo("EXITOSA");
         assertThat(informe.score()).isEqualTo(755);
@@ -90,7 +113,7 @@ class ClienteBuroTest {
                  "resumen":{"obligacionesVigentes":-1,"deudaTotal":"mucha"},
                  "obligaciones":["x",{"entidad":"%s","saldoPendiente":-5,"diasMora":2.5}]}
                 """.formatted("E".repeat(150))), 9);
-        var informe = consulta.informe(9, "1023745563", 650);
+        var informe = consulta.informe(9, 650);
 
         assertThat(consulta.exitosa()).isTrue();
         assertThat(informe.score()).isEqualTo(700);
@@ -106,7 +129,7 @@ class ClienteBuroTest {
     @Test
     void elInformeDeUnaConsultaFallidaNoTraeScore() {
         var informe = ConsultaBuro.fallida("DEADLINE_EXCEEDED").autorizada("AUT-2026-000003")
-                .informe(3, "1023745563", 650);
+                .informe(3, 650);
         assertThat(informe.estado()).isEqualTo("TIMEOUT");
         assertThat(informe.score()).isNull();
         assertThat(informe.resumen()).isNull();

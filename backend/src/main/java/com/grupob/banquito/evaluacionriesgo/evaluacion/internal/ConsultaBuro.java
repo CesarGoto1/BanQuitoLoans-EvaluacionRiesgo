@@ -18,10 +18,13 @@ import java.util.List;
 @Table(name = "consultasBuro")
 class ConsultaBuro {
 
+    private static final String USUARIO_SERVICIO = "evaluacionriesgo";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idConsultaBuro;
-    private int idEvaluacion;
+    private Integer idEvaluacion;
+    private String cedulaCliente;
     private String idConsultaProveedor;
     private String numeroAutorizacion;
     private Integer score;
@@ -38,7 +41,7 @@ class ConsultaBuro {
     @OneToMany(mappedBy = "consulta", cascade = CascadeType.PERSIST)
     @OrderBy("idObligacionBuro")
     private List<ObligacionBuro> obligaciones = new ArrayList<>();
-    private String usuarioCreacion = "evaluacionriesgo";
+    private String usuarioCreacion = USUARIO_SERVICIO;
 
     protected ConsultaBuro() {
     }
@@ -75,6 +78,20 @@ class ConsultaBuro {
         return this;
     }
 
+    ConsultaBuro delCliente(String cedula) {
+        this.cedulaCliente = cedula;
+        return this;
+    }
+
+    ConsultaBuro realizadaPor(String analista) {
+        this.usuarioCreacion = analista;
+        return this;
+    }
+
+    Integer idEvaluacion() {
+        return idEvaluacion;
+    }
+
     ConsultaBuro detallada(DetalleBuro detalle) {
         if (!exitosa()) {
             return this;
@@ -92,10 +109,11 @@ class ConsultaBuro {
         return this;
     }
 
-    InformeBuro informe(int idSolicitud, String cedula, int scoreMinimo) {
+    InformeBuro informe(Integer idSolicitud, Integer scoreMinimo) {
         var resumen = deudaTotal == null ? null : new InformeBuro.Resumen(obligacionesVigentes,
                 obligacionesVencidas, obligacionesCastigadas, montoTotalCastigado, deudaTotal);
-        return new InformeBuro(idSolicitud, cedula, estado, idConsultaProveedor, numeroAutorizacion,
+        return new InformeBuro(idSolicitud, USUARIO_SERVICIO.equals(usuarioCreacion) ? null : usuarioCreacion,
+                cedulaCliente, estado, idConsultaProveedor, numeroAutorizacion,
                 fechaProveedor != null ? fechaProveedor : consultadaEn, score, scoreMinimo, resumen,
                 obligaciones.stream().map(ObligacionBuro::datos).toList());
     }

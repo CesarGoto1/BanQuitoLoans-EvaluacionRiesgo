@@ -37,19 +37,23 @@ class ClienteBuro {
         }
     }
 
-    static String numeroAutorizacion(int anio, int idSolicitud) {
-        return String.format("AUT-%04d-%06d", anio, idSolicitud);
+    static String numeroAutorizacion(int anio, int secuencia) {
+        return String.format("AUT-%04d-%06d", anio, secuencia);
     }
 
-    ConsultaBuro consultar(String cedula, int idSolicitud, int anio) {
-        String autorizacion = numeroAutorizacion(anio, idSolicitud);
+    ConsultaBuro consultar(String cedula, int secuencia, int anio) {
+        String autorizacion = numeroAutorizacion(anio, secuencia);
+        return ejecutar(cedula, secuencia, autorizacion).autorizada(autorizacion).delCliente(cedula);
+    }
+
+    private ConsultaBuro ejecutar(String cedula, int secuencia, String autorizacion) {
         if (simulado) {
-            return ConsultaBuro.exitosa(idSolicitud, 750, false).autorizada(autorizacion);
+            return ConsultaBuro.exitosa(secuencia, 750, false);
         }
         if (clienteRest == null) {
-            return ConsultaBuro.fallida("BURO_URL_NO_CONFIGURADA").autorizada(autorizacion);
+            return ConsultaBuro.fallida("BURO_URL_NO_CONFIGURADA");
         }
-        return consultarRest(cedula, idSolicitud, autorizacion).autorizada(autorizacion);
+        return consultarRest(cedula, secuencia, autorizacion);
     }
 
     private ConsultaBuro consultarRest(String cedula, int idSolicitud, String autorizacion) {
@@ -64,12 +68,12 @@ class ClienteBuro {
             return interpretar(respuesta, idSolicitud);
         } catch (HttpStatusCodeException ex) {
             return ConsultaBuro.fallida("HTTP_" + ex.getStatusCode().value());
-        } catch (ResourceAccessException ex) {
-            var causa = ex.getMostSpecificCause();
-            boolean tiempo = causa instanceof SocketTimeoutException || causa instanceof HttpTimeoutException;
-            return ConsultaBuro.fallida(tiempo ? "DEADLINE_EXCEEDED" : "UNAVAILABLE");
         } catch (RestClientException ex) {
-            return ConsultaBuro.fallida("RESPUESTA_INVALIDA");
+            var causa = ex.getMostSpecificCause();
+            if (causa instanceof SocketTimeoutException || causa instanceof HttpTimeoutException) {
+                return ConsultaBuro.fallida("DEADLINE_EXCEEDED");
+            }
+            return ConsultaBuro.fallida(ex instanceof ResourceAccessException ? "UNAVAILABLE" : "RESPUESTA_INVALIDA");
         }
     }
 

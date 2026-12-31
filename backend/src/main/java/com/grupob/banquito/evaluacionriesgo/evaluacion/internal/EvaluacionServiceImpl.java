@@ -53,7 +53,6 @@ class EvaluacionServiceImpl implements EvaluacionService {
         return evaluaciones.findFirstByIdSolicitudOrderByIdEvaluacionRiesgoDesc(idSolicitud)
                 .flatMap(evaluacion -> consultasBuro
                         .findFirstByIdEvaluacionOrderByIdConsultaBuroDesc(evaluacion.id())
-                        .map(consulta -> consulta.informe(idSolicitud, evaluacion.cedulaCliente(),
-                                evaluacion.scoreMinimo())));
+                        .map(consulta -> consulta.informe(idSolicitud, evaluacion.scoreMinimo())));
     }
 }
